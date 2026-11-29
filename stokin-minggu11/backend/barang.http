@@ -1,0 +1,116 @@
+@host = http://localhost:3000/api
+# Token dari response login (request B) dipakai di semua request barang
+@token = {{login.response.body.accessToken}}
+
+### A. Register akun baru (password di-hash bcrypt sebelum disimpan)
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "nama": "Ilham",
+  "email": "ilham@stokin.id",
+  "password": "stokin123"
+}
+
+### B. Login, response berisi accessToken
+# @name login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ilham@stokin.id",
+  "password": "stokin123"
+}
+
+### C. Profil pengguna dari token
+GET {{host}}/auth/profil
+Authorization: Bearer {{token}}
+
+### D. Error 401: endpoint privat tanpa token
+GET {{host}}/barang
+
+### E. Error 401: token tidak valid
+GET {{host}}/barang
+Authorization: Bearer token.palsu.sekali
+
+### F. Error 429: login salah berkali-kali (kirim lebih dari 5 kali dalam 1 menit)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ilham@stokin.id",
+  "password": "salahsalah"
+}
+
+### 1. GET semua barang
+GET {{host}}/barang
+Authorization: Bearer {{token}}
+
+### 2. GET satu barang
+GET {{host}}/barang/BRG-002
+Authorization: Bearer {{token}}
+
+### 3. POST tambah barang
+POST {{host}}/barang
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "kode": "BRG-007",
+  "nama": "Tepung Terigu 1 kg",
+  "kategori": "Sembako",
+  "satuan": "Sak",
+  "stok": 25,
+  "harga": 13000,
+  "catatan": "Merek Segitiga Biru"
+}
+
+### 4. PATCH ubah stok dan harga
+PATCH {{host}}/barang/BRG-007
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "stok": 40,
+  "harga": 13500
+}
+
+### 5. DELETE hapus barang
+DELETE {{host}}/barang/BRG-007
+Authorization: Bearer {{token}}
+
+### 6. Error 404: barang tidak ditemukan
+GET {{host}}/barang/BRG-099
+Authorization: Bearer {{token}}
+
+### 7. Error 409: kode barang sudah dipakai
+POST {{host}}/barang
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "kode": "BRG-003",
+  "nama": "Gula Aren 500 g",
+  "kategori": "Sembako",
+  "satuan": "Sak",
+  "stok": 10,
+  "harga": 21000
+}
+
+### 8. Error 400: validasi DTO gagal
+POST {{host}}/barang
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "kode": "brg7",
+  "nama": "Te",
+  "kategori": "Elektronik",
+  "satuan": "Kg",
+  "stok": -5,
+  "harga": 50
+}
+
+### 9. GET ringkasan jumlah barang (count + where)
+GET {{host}}/barang/ringkasan
+Authorization: Bearer {{token}}
