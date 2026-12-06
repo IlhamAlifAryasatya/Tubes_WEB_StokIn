@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { BATAS_MENIPIS, formatRupiah } from "../data/dataBarang";
 
 function KartuBarang({ barang, onUbah, onHapus }) {
@@ -8,7 +9,7 @@ function KartuBarang({ barang, onUbah, onHapus }) {
     <div className="card h-100">
       <div className="card-body d-flex gap-3">
         {foto ? (
-          <img src={`/img/${foto}`} alt={alt || nama} className="foto-barang rounded" />
+          <img src={`/img/${foto}`} alt={alt || nama} className="foto-barang rounded" width="64" height="64" loading="lazy" />
         ) : (
           <div className="tanpa-foto rounded bg-body-secondary text-body-secondary d-flex align-items-center justify-content-center">
             Tanpa foto
@@ -44,4 +45,5 @@ function KartuBarang({ barang, onUbah, onHapus }) {
   );
 }
 
-export default KartuBarang;
+// memo: kartu hanya di-render ulang kalau props-nya berubah
+export default memo(KartuBarang);

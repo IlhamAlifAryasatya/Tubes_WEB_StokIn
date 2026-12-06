@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { daftarKategori, daftarSatuan } from "../data/dataBarang";
+import { validasiBarang } from "../utils/stok";
 
 const formKosong = { nama: "", kategori: "Sembako", satuan: "Karung", stok: "", harga: "", aktif: "ya" };
 
@@ -18,8 +19,9 @@ function FormTambahBarang({ barangDiubah, onSimpan, onBatal }) {
   async function simpan(event) {
     event.preventDefault();
 
-    if (form.nama.trim() === "" || form.stok === "" || form.harga === "") {
-      setPesan("Nama, stok, dan harga wajib diisi.");
+    const pesanError = validasiBarang(form);
+    if (pesanError) {
+      setPesan(pesanError);
       return;
     }
 

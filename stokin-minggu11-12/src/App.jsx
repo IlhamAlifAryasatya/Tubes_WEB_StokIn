@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { panggilApi } from "./api";
+import { buatKodeBarang } from "./utils/stok";
 import Header from "./components/Header";
 import FormAkun from "./components/FormAkun";
 import RingkasanStok from "./components/RingkasanStok";
@@ -80,30 +81,33 @@ function App() {
       return;
     }
 
-    let nomorTerakhir = 0;
-    daftarBarang.forEach((barang) => {
-      nomorTerakhir = Math.max(nomorTerakhir, Number(barang.kode.slice(4)));
-    });
-    const kode = "BRG-" + String(nomorTerakhir + 1).padStart(3, "0");
-
+    const kode = buatKodeBarang(daftarBarang);
     const hasil = await panggilApiPrivat("/barang", { method: "POST", body: { ...data, kode } });
     setDaftarBarang([...daftarBarang, hasil]);
   }
 
-  async function hapusBarang(kode) {
-    if (!window.confirm(`Hapus barang ${kode}?`)) {
-      return;
-    }
-    try {
-      await panggilApiPrivat(`/barang/${kode}`, { method: "DELETE" });
-      setDaftarBarang(daftarBarang.filter((barang) => barang.kode !== kode));
-      if (barangDiubah?.kode === kode) {
-        setBarangDiubah(null);
+  // useCallback supaya fungsi ini tidak dibuat ulang setiap render,
+  // jadi KartuBarang (memo) tidak ikut render ulang tanpa perlu
+  const hapusBarang = useCallback(
+    async (kode) => {
+      if (!window.confirm(`Hapus barang ${kode}?`)) {
+        return;
       }
-    } catch (error) {
-      setPesanError(error.message);
-    }
-  }
+      try {
+        await panggilApiPrivat(`/barang/${kode}`, { method: "DELETE" });
+        setDaftarBarang((daftar) => daftar.filter((barang) => barang.kode !== kode));
+        setBarangDiubah((barang) => (barang?.kode === kode ? null : barang));
+      } catch (error) {
+        setPesanError(error.message);
+      }
+    },
+    [panggilApiPrivat]
+  );
+
+  const ubahBarang = useCallback((barang) => {
+    setBarangDiubah(barang);
+    document.getElementById("tambah-barang").scrollIntoView();
+  }, []);
 
   if (!token) {
     return (
@@ -136,10 +140,7 @@ function App() {
             <DaftarBarang
               daftarBarang={daftarBarang}
               memuat={memuat}
-              onUbah={(barang) => {
-                setBarangDiubah(barang);
-                document.getElementById("tambah-barang").scrollIntoView();
-              }}
+              onUbah={ubahBarang}
               onHapus={hapusBarang}
             />
           </div>
