@@ -5,12 +5,44 @@ import { validasiBarang } from "../utils/stok";
 const formKosong = { nama: "", kategori: "Sembako", satuan: "Karung", stok: "", harga: "", aktif: "ya" };
 
 // Dipakai untuk tambah barang, dan untuk ubah barang kalau prop barangDiubah diisi
-function FormTambahBarang({ barangDiubah, onSimpan, onBatal }) {
+function FormTambahBarang({ barangDiubah, onSimpan, onBatal, onBuatDraf }) {
   const [form, setForm] = useState(
     barangDiubah ? { ...barangDiubah, aktif: barangDiubah.aktif ? "ya" : "tidak" } : formKosong
   );
   const [pesan, setPesan] = useState("");
   const [memproses, setMemproses] = useState(false);
+  const [teksAi, setTeksAi] = useState("");
+  const [pesanAi, setPesanAi] = useState("");
+  const [memprosesAi, setMemprosesAi] = useState(false);
+  const [drafAi, setDrafAi] = useState(false);
+
+  // Hasil AI hanya mengisi form sebagai draf, tidak langsung disimpan.
+  // Pengguna tetap harus memeriksa dan menekan tombol Tambah sendiri.
+  async function isiDenganAi() {
+    if (teksAi.trim().length < 5) {
+      setPesanAi("Tulis deskripsi barang minimal 5 karakter.");
+      return;
+    }
+    setMemprosesAi(true);
+    setPesanAi("");
+    try {
+      const draf = await onBuatDraf(teksAi.trim());
+      setForm({
+        ...formKosong,
+        nama: draf.nama,
+        kategori: draf.kategori,
+        satuan: draf.satuan,
+        stok: draf.stok ?? "",
+        harga: draf.harga ?? "",
+      });
+      setDrafAi(true);
+      setPesan("");
+    } catch (error) {
+      setPesanAi(error.message);
+    } finally {
+      setMemprosesAi(false);
+    }
+  }
 
   function ubahInput(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
@@ -37,6 +69,8 @@ function FormTambahBarang({ barangDiubah, onSimpan, onBatal }) {
       });
       setForm(formKosong);
       setPesan("");
+      setDrafAi(false);
+      setTeksAi("");
     } catch (error) {
       setPesan(error.message);
     } finally {
@@ -49,6 +83,18 @@ function FormTambahBarang({ barangDiubah, onSimpan, onBatal }) {
       <div className="card-body">
         <h2 className="h5 mb-3">{barangDiubah ? `Ubah Barang ${barangDiubah.kode}` : "Tambah Barang"}</h2>
 
+        {!barangDiubah && (
+          <div className="mb-3 pb-3 border-bottom">
+            <label htmlFor="teks-ai" className="form-label">Isi dengan AI</label>
+            <textarea id="teks-ai" className="form-control mb-2" rows="2" maxLength={300} value={teksAi} onChange={(event) => setTeksAi(event.target.value)} placeholder="Contoh: tepung terigu 1 kg 25 sak harga 12rb" />
+            {pesanAi && <p className="alert alert-danger py-2 small">{pesanAi}</p>}
+            <button type="button" className="btn btn-outline-primary w-100" onClick={isiDenganAi} disabled={memprosesAi}>
+              {memprosesAi ? "Memproses..." : "Buat Draf"}
+            </button>
+          </div>
+        )}
+
+        {drafAi && <p className="alert alert-warning py-2 small">Draf dari AI, periksa dulu sebelum menekan Tambah.</p>}
         {pesan && <p className="alert alert-danger py-2 small">{pesan}</p>}
 
         <form onSubmit={simpan}>

@@ -1,10 +1,11 @@
-# StokIn Minggu 11 & 12
+# StokIn Minggu 11 - 13
 
 StokIn adalah aplikasi manajemen stok barang untuk UMKM. Pengguna daftar dan masuk dulu, lalu bisa
 melihat ringkasan stok serta menambah, mengubah, dan menghapus data barang.
 
 - Minggu 11: JWT Auth dan keamanan dasar
 - Minggu 12: Unit test dan optimisasi performa
+- Minggu 13: Integrasi AI (Groq) untuk mengisi draf form Tambah Barang
 
 Stack:
 
@@ -19,12 +20,13 @@ Stack:
    ```
    DATABASE_URL="postgresql://postgres:PASSWORD@localhost:5432/stokin_minggu11?schema=public"
    JWT_SECRET="isi-bebas-yang-panjang"
+   GROQ_API_KEY=key-dari-console.groq.com
    ```
 
 2. Backend:
 
    ```bash
-   cd stokin-minggu11-12/backend
+   cd stokin-minggu11-13/backend
    npm install
    npx prisma migrate dev
    npx prisma generate
@@ -35,7 +37,7 @@ Stack:
 3. Frontend (terminal lain):
 
    ```bash
-   cd stokin-minggu11-12
+   cd stokin-minggu11-13
    npm install
    npm run dev
    ```
@@ -95,6 +97,12 @@ Skor mobile naik karena foto yang lebih kecil membuat halaman lebih cepat selesa
 lambat. Skor desktop dari awal sudah 100. Optimisasi React tidak mengubah skor Lighthouse, tapi saat
 satu barang diubah, kartu barang lain tidak ikut di-render ulang.
 
+## Minggu 13: Integrasi AI
+
+Endpoint `POST /api/ai/draf-barang` ada di `backend/src/ai/`. Teks bebas diubah oleh Groq menjadi
+draf form Tambah Barang, lalu pengguna sendiri yang menekan Tambah untuk menyimpan. Penjelasan
+lengkap ada di laporan.
+
 ## Screenshot
 
 - Minggu 11: `docs/screenshots/minggu-11/`
@@ -103,3 +111,8 @@ satu barang diubah, kartu barang lain tidak ikut di-render ulang.
   - 02–04: Lighthouse sebelum
   - 05–07: Lighthouse sesudah
   - 08: tampilan desktop dan mobile
+- Minggu 13: `docs/screenshots/minggu-13/`
+  - 01: draf dari AI di form
+  - 02: tersimpan setelah klik Tambah
+  - 03: percobaan prompt injection
+  - 04: API key rusak

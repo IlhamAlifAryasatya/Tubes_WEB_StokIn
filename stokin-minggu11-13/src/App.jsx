@@ -104,6 +104,11 @@ function App() {
     [panggilApiPrivat]
   );
 
+  // Minta draf data barang dari teks bebas ke backend (backend yang memanggil Groq)
+  function buatDraf(teks) {
+    return panggilApiPrivat("/ai/draf-barang", { method: "POST", body: { teks } });
+  }
+
   const ubahBarang = useCallback((barang) => {
     setBarangDiubah(barang);
     document.getElementById("tambah-barang").scrollIntoView();
@@ -134,6 +139,7 @@ function App() {
               barangDiubah={barangDiubah}
               onSimpan={simpanBarang}
               onBatal={() => setBarangDiubah(null)}
+              onBuatDraf={buatDraf}
             />
           </div>
           <div className="col-lg-8">
